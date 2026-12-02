@@ -7,7 +7,6 @@ marryjane’s portfolio, technical blog, and pixel-art archive.
 - Edit the English portfolio in `_includes/portfolio-en.html`.
 - Add posts as `_posts/YYYY-MM-DD-title.md` with a `title` in the front matter.
 - The archive page is `archive/index.html`. Its PNGs live in `assets/pixel-art/`.
-- Preview the grayscale wall lettering at `/samples/`. Set `wall_sample` in `_config.yml` to the chosen filename from `_wall_samples/` without its extension.
 - Run `jekyll serve` from this directory with Jekyll, `jekyll-remote-theme`, and `jekyll-seo-tag` installed.
 
 ## GitHub Pages

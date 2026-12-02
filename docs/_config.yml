@@ -3,21 +3,11 @@ url: https://1byteis8bit.github.io
 lang: en
 remote_theme: b2a3e8/jekyll-theme-console@36631985b1b2e30646320c509c5b6d93577588f6
 style: dark
-wall_sample: 07-dry-marker
-collections:
-  wall_samples:
-    output: true
-    permalink: /samples/:name/
 plugins:
   - jekyll-remote-theme
   - jekyll-seo-tag
 permalink: /blog/:year/:month/:day/:title/
 defaults:
-  - scope:
-      path: ""
-      type: wall_samples
-    values:
-      layout: wall-sample
   - scope:
       path: ""
       type: posts

@@ -48,34 +48,9 @@ ul.award-list > li::before { content: none; }
 .pixel-gallery img { display: block; width: 100%; height: 8rem; object-fit: contain; image-rendering: pixelated; }
 .pixel-gallery figcaption { margin-top: .5rem; color: var(--text-color); }
 
-.container { position: relative; --column: 600px; }
-.container:has(.pixel-gallery) { --column: 56rem; }
-.container:has(.wall-index) { max-width: 58rem; }
-.wall-nav { display: flex; flex-wrap: wrap; gap: .25rem .8rem; }
-.wall-nav [aria-current] { font-weight: bold; text-decoration: none; }
-.wall-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.75rem 2rem; margin-block: 1.5rem; }
-.wall-index a { container-type: inline-size; text-decoration: none; }
-.wall-index a span { text-decoration: underline; }
-.wall-index a:hover { color: #fff; background: #000; }
-.wall, .wall-thumb { display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; user-select: none; }
-.wall { container-type: inline-size; margin-bottom: 1rem; }
-.wall-nav + .wall { margin-top: 1rem; }
-.wall-thumb { margin-top: 1rem; }
-.wall pre, .wall-thumb pre {
-  margin: 0; padding: 0; overflow: visible; background: transparent; color: #888; filter: grayscale(1);
-  font-size: min(9px, 1.8cqi) !important; line-height: 1 !important; font-weight: normal;
-}
-.wall pre + pre, .wall-thumb pre + pre { margin-top: 1.25rem; }
-.wall pre { font-size: min(8px, 1.6cqi) !important; }
-@media screen and (min-width: 72rem) {
-  .wall { display: contents; }
-  .wall pre { position: absolute; top: 4rem; right: calc(100% + 1rem); font-size: min(14px, calc((100vw - var(--column) - 3rem) / 52)) !important; }
-  .wall pre + pre { right: auto; left: calc(100% + 1rem); top: 11rem; margin: 0; }
-}
-
 @media print {
   :root { --background-color: #fff; --text-color: #111; --link-color: #111; }
   .container { width: 100%; max-width: none; }
-  .menu, .section-nav, .wall, footer { display: none; }
+  .menu, .section-nav, footer { display: none; }
   section, article, .award-list li { break-inside: avoid; }
 }
