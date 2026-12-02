@@ -1,8 +1,8 @@
 ---
 layout: page
 ---
-<article class="text-page post">
-  <a class="back-link" href="{{ '/blog/' | relative_url }}">← T3CH BLOOOOOG</a>
+<article>
+  <a href="{{ '/blog/' | relative_url }}">← T3CH BLOOOOOG</a>
   <h1>{{ page.title | escape }}</h1>
   <time class="meta" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y-%m-%d' }}</time>
   <div class="post-body">{{ content }}</div>

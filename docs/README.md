@@ -1,17 +1,17 @@
 # Portfolio
 
-marryjane의 AI·사이버보안 포트폴리오, 기술 블로그, 픽셀아트 아카이브입니다.
+marryjane’s portfolio, technical blog, and pixel-art archive.
 
-## 수정 및 미리보기
+## Editing and preview
 
-- 영어 포트폴리오는 기본 주소에서 열립니다. 본문은 `_includes/portfolio-en.html`, 한국어 포트폴리오는 `ko.html`에 있습니다.
-- 기술 글은 Jekyll의 `_posts/YYYY-MM-DD-title.md`에 추가합니다. 글의 front matter에는 `title`을 적습니다.
-- 픽셀아트 목록은 `archive/index.html`, 고해상도 PNG는 `assets/pixel-art/`에 있습니다.
-- Jekyll과 `jekyll-remote-theme`이 설치된 환경에서 이 디렉터리의 `jekyll serve`로 확인합니다.
+- Edit the English portfolio in `_includes/portfolio-en.html`.
+- Add posts as `_posts/YYYY-MM-DD-title.md` with a `title` in the front matter.
+- The archive page is `archive/index.html`. Its PNGs live in `assets/pixel-art/`.
+- Run `jekyll serve` from this directory with Jekyll, `jekyll-remote-theme`, and `jekyll-seo-tag` installed.
 
 ## GitHub Pages
 
-게시 소스는 `main` 브랜치의 `/docs`입니다. GitHub Pages에서 Jekyll로 빌드합니다.
+GitHub Pages builds `/docs` on `main` with Jekyll.
 
 ## Template & license
 
