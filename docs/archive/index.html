@@ -1,48 +1,15 @@
 ---
-layout: site
+layout: page
 title: XIGITAL ARXIV
-section: archive
-description: Operation Hollow Relay Vol. 01과 픽셀아트 아카이브. 각 도안의 고해상도 원본을 볼 수 있습니다.
-groups:
-  - title: Operation Hollow Relay
-    volume: VOL. 01
-    cover: operation-hollow-relay
-    works:
-      - { name: EQUATOR, file: equator, width: 1320, height: 1300 }
-      - { name: SIGNET, file: signet, width: 1180, height: 1180 }
-      - { name: GROUNDED, file: grounded, width: 1240, height: 960 }
-      - { name: RELAY FIGURE, file: relay-figure, width: 1060, height: 1160 }
-      - { name: DEAD AIR, file: dead-air, width: 1320, height: 740 }
-  - title: 기타 픽셀아트
-    works:
-      - { name: FOXHUNT, file: foxhunt, width: 900, height: 900 }
-      - { name: SIDELOBE, file: sidelobe, width: 900, height: 900 }
-      - { name: NIGHT WATCH, file: night-watch, width: 900, height: 900 }
-      - { name: SUPREME SIGNAL, file: supreme-signal, width: 900, height: 900 }
-      - { name: "100% APPROVAL", file: 100-approval, width: 900, height: 900 }
-      - { name: HUNTER, file: hunter, width: 1254, height: 1254 }
-      - { name: TS, file: ts, width: 1254, height: 1254 }
+description: Five pixel-art stickers from Operation Hollow Relay Vol. 01.
+permalink: /archive/
 ---
-<h1>{{ page.title }}</h1>
-{% for group in page.groups %}
-<section class="archive-group" aria-labelledby="collection-{{ forloop.index }}">
-  <div class="archive-heading">
-    <h2 id="collection-{{ forloop.index }}">{{ group.title }}{% if group.volume %} <span>{{ group.volume }}</span>{% endif %}</h2>
-    {% if group.cover %}
-      {% assign cover = '/assets/pixel-art/' | append: group.cover | append: '.png' %}
-      <a href="{{ cover | relative_url }}">합본 보기 ↗</a>
-    {% endif %}
-  </div>
-  <ul class="art-grid{% if group.cover %} relay-grid{% endif %}">
-    {% for work in group.works %}
-    {% assign file = '/assets/pixel-art/' | append: work.file | append: '.png' | relative_url %}
-    <li>
-      <a href="{{ file }}" aria-label="{{ work.name | escape }} 원본 보기">
-        <img src="{{ file }}" width="{{ work.width }}" height="{{ work.height }}" alt="" decoding="async"{% unless group.cover and forloop.first %} loading="lazy"{% endunless %}>
-        <span>{{ work.name | escape }}</span>
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
-</section>
-{% endfor %}
+<h1>Operation Hollow Relay · Vol. 01</h1>
+
+<div class="stickers">
+  <img src="{{ '/assets/pixel-art/equator.png' | relative_url }}" width="1320" height="1300" alt="Equator">
+  <img src="{{ '/assets/pixel-art/signet.png' | relative_url }}" width="1180" height="1180" alt="Signet" loading="lazy">
+  <img src="{{ '/assets/pixel-art/grounded.png' | relative_url }}" width="1240" height="960" alt="Grounded" loading="lazy">
+  <img src="{{ '/assets/pixel-art/relay-figure.png' | relative_url }}" width="1060" height="1160" alt="Relay Figure" loading="lazy">
+  <img src="{{ '/assets/pixel-art/dead-air.png' | relative_url }}" width="1320" height="740" alt="Dead Air" loading="lazy">
+</div>

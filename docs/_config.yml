@@ -1,10 +1,11 @@
 title: marryjane
 url: https://1byteis8bit.github.io
-lang: ko
+lang: en
 remote_theme: b2a3e8/jekyll-theme-console@36631985b1b2e30646320c509c5b6d93577588f6
 style: dark
 plugins:
   - jekyll-remote-theme
+  - jekyll-seo-tag
 permalink: /blog/:year/:month/:day/:title/
 defaults:
   - scope:
@@ -12,15 +13,10 @@ defaults:
       type: posts
     values:
       layout: post
-      section: blog
 
-navigation:
-  - title: P0RTF0RL10
-    section: portfolio
-    url: /
-  - title: T3CH BLOOOOOG
-    section: blog
-    url: /blog/
-  - title: XIGITAL ARXIV
-    section: archive
-    url: /archive/
+header_pages:
+  - index.html
+  - blog/index.html
+  - archive/index.html
+
+footer: 'marryjane · <a href="https://github.com/b2a3e8/jekyll-theme-console">jekyll-theme-console</a> · <a href="https://github.com/orderedlist/minimal">Minimal</a> adaptation'

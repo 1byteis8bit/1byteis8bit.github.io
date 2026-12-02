@@ -1,0 +1,28 @@
+/* Portfolio styles adapted from orderedlist/minimal by Steve Smith. CC BY-SA 3.0. */
+:focus-visible { outline: 1px dashed currentColor; outline-offset: 3px; }
+img { max-width: 100%; height: auto; }
+.section-nav { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.language-switch { margin: 0 0 14px; }
+.language-switch > * + * { margin-left: 8px; }
+.profile .role { margin: 5px 0; }
+section + section, article + article { margin-top: 22px; }
+.award-list li + li { margin-top: 9px; }
+.award-list p { margin: 0; }
+.meta, .year, .tags { color: #aaa; }
+.meta, .subtitle { margin: 6px 0; }
+.meta + h3 { margin-top: 3px; }
+.detail-list { margin-bottom: 12px; }
+.skills { display: grid; grid-template-columns: minmax(95px, 1fr) 2fr; gap: 6px 10px; }
+.skills dd { margin: 0; }
+.contact-email { overflow-wrap: anywhere; }
+.post-list, .empty-state, .post-body { margin-top: 14px; }
+.post-list time { margin-right: 10px; }
+.stickers { display: grid; justify-items: center; gap: 36px; margin: 25px 0 30px; }
+.stickers img { display: block; width: min(100%, 400px); image-rendering: pixelated; }
+
+@media print {
+  :root { --background-color: #fff; --text-color: #111; --link-color: #111; }
+  .container { width: 100%; max-width: none; }
+  .menu, .language-switch, .section-nav, footer { display: none; }
+  section, article, .award-list li { break-inside: avoid; }
+}
