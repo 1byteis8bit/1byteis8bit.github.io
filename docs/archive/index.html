@@ -1,15 +1,27 @@
 ---
 layout: page
 title: XIGITAL ARXIV
-description: Five pixel-art stickers from Operation Hollow Relay Vol. 01.
+description: Five pixel artworks from Operation Hollow Relay Vol. 01.
 permalink: /archive/
+artworks:
+  - name: Equator
+    alt: Two dragons circle a pair of wireframe globes.
+  - name: Signet
+    alt: A white serpent coils around a sword.
+  - name: Grounded
+    alt: A skeletal hand wears a cuff wired to a red fingertip.
+  - name: Relay Figure
+    alt: A horned figure leads a small red creature.
+  - name: Dead Air
+    alt: A horned skull atop a radio tuner with a red dial marker.
 ---
-<h1>Operation Hollow Relay · Vol. 01</h1>
+<h1>Operation Hollow Relay ·&nbsp;Vol.&nbsp;01</h1>
 
-<div class="stickers">
-  <img src="{{ '/assets/pixel-art/equator.png' | relative_url }}" width="1320" height="1300" alt="Equator">
-  <img src="{{ '/assets/pixel-art/signet.png' | relative_url }}" width="1180" height="1180" alt="Signet" loading="lazy">
-  <img src="{{ '/assets/pixel-art/grounded.png' | relative_url }}" width="1240" height="960" alt="Grounded" loading="lazy">
-  <img src="{{ '/assets/pixel-art/relay-figure.png' | relative_url }}" width="1060" height="1160" alt="Relay Figure" loading="lazy">
-  <img src="{{ '/assets/pixel-art/dead-air.png' | relative_url }}" width="1320" height="740" alt="Dead Air" loading="lazy">
+<div class="pixel-gallery">
+  {% for art in page.artworks %}
+  <figure>
+    <img src="{{ art.name | slugify | append: '.png' | prepend: '/assets/pixel-art/' | relative_url }}" alt="{{ art.alt | escape }}">
+    <figcaption>{{ art.name }}</figcaption>
+  </figure>
+  {% endfor %}
 </div>

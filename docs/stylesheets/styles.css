@@ -1,22 +1,46 @@
 /* Portfolio styles adapted from orderedlist/minimal by Steve Smith. CC BY-SA 3.0. */
+/* Let small screens use the same type scale as the desktop console. */
+@media screen and (max-device-width: 500px) {
+  * { font-size: inherit !important; }
+}
+body { font-size: 1rem; line-height: 1.65 !important; }
+h1 { font-size: 1.25rem !important; }
+h2 { font-size: 1.125rem !important; }
+h3 { font-size: 1em; }
+h1, h2, h3 { line-height: 1.35; }
+.menu ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25em clamp(.25em, 1.8vw, 1em); }
+.menu ul li { margin: 0; }
+.menu a { display: inline-block; padding: .1em .2em; white-space: nowrap; }
+.menu a[aria-current="page"] { color: var(--background-color); background: var(--text-color); }
+.menu, footer, figcaption { font-size: .875rem !important; }
 :focus-visible { outline: 1px dashed currentColor; outline-offset: 3px; }
 img { max-width: 100%; height: auto; }
 .section-nav { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 14px; }
 .role { margin: 5px 0; }
-section + section, article + article { margin-top: 22px; }
-.award-list li + li { margin-top: 9px; }
+main section { margin-top: 2.25rem; }
+article + article { margin-top: 1.5rem; }
+.award-list { margin-top: .75rem; }
+.award-list li { display: grid; grid-template-columns: 4ch 1fr; gap: 1.25ch; }
+ul.award-list > li::before { content: none; }
+.award-list li + li { margin-top: .85rem; }
+.award-list h3 { margin: 0; }
 .award-list p { margin: 0; }
 .meta, .year, .tags { color: #aaa; }
 .meta, .subtitle { margin: 6px 0; }
 .meta + h3 { margin-top: 3px; }
 .detail-list { margin-bottom: 12px; }
+.detail-list li { padding-inline-start: 2ch; text-indent: -2ch; }
+.detail-list li + li { margin-top: .4em; }
 .skills { display: grid; grid-template-columns: minmax(95px, 1fr) 2fr; gap: 6px 10px; }
 .skills dd { margin: 0; }
 .contact-email { overflow-wrap: anywhere; }
 .post-list, .empty-state, .post-body { margin-top: 14px; }
 .post-list time { margin-right: 10px; }
-.stickers { display: grid; justify-items: center; gap: 36px; margin: 25px 0 30px; }
-.stickers img { display: block; width: min(100%, 400px); image-rendering: pixelated; }
+.container:has(.pixel-gallery) { max-width: 56rem; }
+.pixel-gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem 1.5rem; margin: 2rem 0; }
+.pixel-gallery figure { flex: 0 0 min(8.5rem, calc(50% - .75rem)); margin: 0; text-align: center; }
+.pixel-gallery img { display: block; width: 100%; height: 8rem; object-fit: contain; image-rendering: pixelated; }
+.pixel-gallery figcaption { margin-top: .5rem; color: var(--text-color); }
 
 @media print {
   :root { --background-color: #fff; --text-color: #111; --link-color: #111; }
