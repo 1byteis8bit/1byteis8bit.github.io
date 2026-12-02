@@ -1,0 +1,14 @@
+---
+layout: page
+title: Wall samples
+permalink: /samples/
+---
+<h1>{{ page.title }}</h1>
+<div class="wall-index">
+  {% for sample in site.wall_samples %}
+    <a href="{{ sample.url | relative_url }}">
+      <span>{{ sample.slug | slice: 0, 2 }} / {{ sample.title }}</span>
+      <div class="wall-thumb" aria-hidden="true">{{ sample.content }}</div>
+    </a>
+  {% endfor %}
+</div>

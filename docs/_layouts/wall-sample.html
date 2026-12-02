@@ -1,0 +1,11 @@
+---
+layout: page
+---
+<nav class="wall-nav" aria-label="Wall samples">
+  <a href="{{ '/samples/' | relative_url }}">All samples</a>
+  {% for sample in site.wall_samples %}
+    <a href="{{ sample.url | relative_url }}" aria-label="{{ sample.title | escape }}"{% if sample.url == page.url %} aria-current="page"{% endif %}>{{ sample.slug | slice: 0, 2 }}</a>
+  {% endfor %}
+</nav>
+<div class="wall" aria-hidden="true">{{ content }}</div>
+{% include portfolio-en.html %}

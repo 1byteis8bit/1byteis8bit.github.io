@@ -1,0 +1,8 @@
+---
+layout: default
+---
+{% unless page.collection == 'wall_samples' or page.url == '/samples/' %}
+  {% assign wall = site.wall_samples | where: 'slug', site.wall_sample | first %}
+  <div class="wall" aria-hidden="true">{{ wall.content }}</div>
+{% endunless %}
+{{ content }}
