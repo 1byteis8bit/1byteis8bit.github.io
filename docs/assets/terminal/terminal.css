@@ -14,6 +14,7 @@ body {
   -webkit-font-smoothing:antialiased;
 }
 ::selection { background:#fff; color:#000 }
+a { color:inherit; text-underline-offset:.2em }
 main {
   --tower: min(48svh,94vw,510px);
   --air: max(26px, (100svh - var(--tower) - 217px)/2);
@@ -25,6 +26,9 @@ main {
   padding-bottom:48px;
 }
 main > header { margin-bottom:5px }
+main:has(> header[hidden]) { padding-top:clamp(22px, 4vh, 48px) }
+main > header[hidden] + #log { padding-top:0 }
+main > header[hidden] + #log > section:first-child { margin-top:0 }
 .sky {
   pointer-events:none;
   position:absolute;
@@ -67,6 +71,7 @@ h1,h2,h3,p,ul,dl,dd { font:inherit; margin:0 }
 main > header h1 { letter-spacing:.012em; margin-top:12px }
 form { display:flex; align-items:center; gap:1ch; line-height:30px; min-height:34px }
 form, #matches { scroll-margin-block:1.5em }
+form[aria-busy] .entry { opacity:.55 }
 #log:empty ~ form { width:max(var(--intro-width), min(100%, (19 + var(--chars, 0)) * 1ch, 50ch)); margin:auto; background:black }
 .prompt { cursor:text; white-space:nowrap }
 .ps1 .host { color:#8ae234 }
@@ -113,21 +118,36 @@ input:placeholder-shown, .entry.block input:focus { caret-color:transparent }
 #log:not(:empty) ~ form:has(+ #matches[hidden]), #log:not(:empty) ~ #matches { margin-bottom:4svh }
 #log > section:has(article) { padding-bottom:0 }
 #log ul { list-style:none; padding:0 }
-.listing li { display:grid; grid-template-columns:12ch 16ch 1fr; align-items:baseline; padding:.35em 0 }
+.listing li { display:grid; grid-template-columns:12ch minmax(16ch, max-content) minmax(40%, 1fr); align-items:baseline; padding:.35em 0 }
+.listing .filename { padding-right:1ch }
 .filename, .directory { justify-self:start }
 .directory { color:#729fcf; font-weight:bold }
 .names, .long-list { white-space:pre-wrap }
 .long-list > div > span { display:inline-block }
 .caption { margin:.6em 0 1em; font-size:14px }
+.share-url { width:fit-content; max-width:100%; user-select:all; -webkit-user-select:all }
 .help { display:grid; grid-template-columns:18ch 1fr; gap:6px; margin-bottom:1em }
 .error { color:#ff5555 }
 .error .aside { color:white; display:block; white-space:pre-wrap }
 #log p { margin-top:.75em }
 #log article { font-size:18px; line-height:1.72; margin-block:1.5em 2em; max-width:66ch }
 #log article p { margin-top:1.1em }
-#log article h1,#log article h2 { font-size:1.45em; margin:.8em 0; line-height:1.35; letter-spacing:-.035em }
+#log article h1,#log article h2 { font-size:1.45em; margin:.8em 0; line-height:1.35; letter-spacing:-.035em; text-wrap:balance }
 #log article h3 { margin-top:1.8em; font-weight:bold }
+#log .post-body p { margin:1.1em 0 }
+#log .post-body h2 { margin:2.1em 0 1em; font-size:1.4em }
+#log .post-body h3 { margin:1.9em 0 1em; font-size:1.14em; line-height:1.35; text-wrap:balance }
+.post-body img { display:block; max-width:100%; height:auto; margin:1.9em auto }
+.post-body img.portrait { width:auto; max-height:min(760px,75vh) }
+.post-body img.equation { width:auto; margin:1.7em auto }
+.post-body var { font:italic 1.16em "Times New Roman",serif; white-space:nowrap }
+.post-body sub { font-size:.76em; line-height:0 }
+#log .post-body ul { list-style:disc; padding-left:2ch }
 #log figure { margin:2em auto }
+.pixel-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr)); gap:2em; margin:2em 0 }
+#log .pixel-gallery figure { margin:0 }
+.pixel-gallery img { display:block; width:100%; height:9em; object-fit:contain; image-rendering:pixelated }
+.pixel-gallery figcaption { text-align:center }
 #log .graffiti { margin:1.8em 0 .5em }
 .graffiti svg { display:block; width:100%; margin:auto; fill:white; font:13px Plex, monospace }
 .graffiti .blocks { shape-rendering:crispEdges }
@@ -159,7 +179,7 @@ td,th { padding:.5em; border-bottom:1px dotted; font-weight:normal }
   body { font-size:14px }
   main { width:calc(100% - 36px) }
   .listing li { grid-template-columns:12ch 1fr; row-gap:3px; margin-top:.6em }
-  .listing li span:last-child { grid-column:1/-1 }
+  .listing li > :last-child { grid-column:1/-1 }
   #log article { font-size:17px }
   .listing time { font-size:14px }
   .help { grid-template-columns:15ch 1fr }
@@ -198,6 +218,7 @@ td,th { padding:.5em; border-bottom:1px dotted; font-weight:normal }
   main { width:100%; padding:0 }
   main > header, form, #matches { display:none }
   #log { background:white }
+  .post-body img.equation { filter:invert(1) }
   #log article, .profile header { font-size:10pt }
   #log figure, pre, table, #log li { break-inside:avoid }
 }

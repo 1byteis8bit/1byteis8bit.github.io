@@ -21,7 +21,7 @@ jobs:
           JEKYLL_ENV: production
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends jekyll ruby-jekyll-remote-theme ruby-jekyll-seo-tag
+          sudo apt-get install -y --no-install-recommends jekyll ruby-jekyll-seo-tag
           jekyll build --source docs --destination _site
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

@@ -1,26 +1,45 @@
-# Portfolio
+# marryjane
 
-marryjane’s keyboard-driven terminal, portfolio, technical blog, and pixel-art archive.
+The terminal, blog, portfolio and pixel archive share `_layouts/terminal.html` and the assets in `assets/terminal/`
 
-## Editing and preview
+## Reading and sharing
 
-- The home page is `index.html`. Its terminal runs entirely in the browser. Type `help` for commands. Use Tab and Enter to open a listed file. The session table and SSH messages are fictional.
-- Terminal scripts, styles, and the tower image are in `assets/terminal/`.
-- Edit the English portfolio in `_includes/portfolio-en.html` for both `whoami` and `/en.html`.
-- Add posts to both `/blog/` and the terminal as `_posts/YYYY-MM-DD-title.md` with a `title` in the front matter.
-- Set `terminal_file` in the post's front matter to override the default `.txt` filename. The body of `remote_hdmi.md` lives in `_includes/posts/`.
-- The archive page is `archive/index.html`. Its PNGs live in `assets/pixel-art/`.
-- Run `jekyll serve` from this directory with Jekyll, `jekyll-remote-theme`, and `jekyll-seo-tag` installed.
+- Type `ls`, then use Tab and Enter to open a file
+- Copy the address bar after opening a document, or type `share` to print its URL
+- Use `share remote_hdmi.md` to get a link without opening the file
+- Open the portfolio with `whoami` and the pixel gallery with `archive`
+- Use `clear` to return to the tower and `help` for keyboard shortcuts
 
-## GitHub Pages
+The SSH messages and session table are fictional. The browser fetches published HTML only when opening a document. Shared links load the document directly, without anyone else's command history
 
-GitHub Pages builds `/docs` on `main` with Jekyll.
+## Publishing a post
 
-## Template & license
+Create a file such as `_posts/2026-12-20-signal_notes.md`
 
-The home page uses IBM Plex Mono under the [SIL Open Font License 1.1](assets/fonts/ibmplexmono-OFL.txt).
-The other pages use the dark layout and stylesheet from [jekyll-theme-console](https://github.com/b2a3e8/jekyll-theme-console) by b2a3e8 ([MIT](https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/LICENSE.txt)).
-The portfolio layout adapts [Minimal](https://github.com/orderedlist/minimal) by Steve Smith (orderedlist) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). This adaptation retains that license.
-The pixel artwork is by marryjane.
+```markdown
+---
+title: Signal notes
+description: A short description for link previews
+---
 
-The self-hosted WebPlus IBM VGA 8x16 font is VileR's adaptation from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/), distributed under [CC BY-SA 4.0](assets/fonts/LICENSE.txt). The font file is unmodified.
+Your post goes here
+```
+
+Jekyll lists it as `signal_notes.md` and publishes it at `/blog/signal_notes/`. Keep the slug unique across all dates. Changing the title leaves the URL alone
+
+- Set `image` to a site path for a custom preview image
+- Set `permalink` to override the URL or preserve a previously shared address
+- Set `terminal_file` to override the filename shown by `ls`
+- Edit the HDMI article in `_includes/posts/remote_hdmi.md`, the portfolio in `_includes/portfolio-en.html` and the gallery in `archive/index.html`
+
+## Build
+
+Run `jekyll serve` from this directory with Jekyll and `jekyll-seo-tag` installed. The GitHub Pages workflow builds `docs/` on pushes to `main`
+
+## Credits
+
+The terminal uses IBM Plex Mono under the [SIL Open Font License 1.1](assets/fonts/ibmplexmono-OFL.txt)
+
+The portfolio layout adapts [Minimal](https://github.com/orderedlist/minimal) by Steve Smith (orderedlist) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). This adaptation retains that license
+
+The pixel artwork is by marryjane

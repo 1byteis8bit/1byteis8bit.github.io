@@ -5,10 +5,22 @@ const input = document.querySelector('#cmd');
 const promptEntry = input.parentElement;
 const log = document.querySelector('#log');
 const ps1 = form.querySelector('.ps1');
-const notes = new Map([...document.querySelector('#notes').content.children]
-  .map(article => [article.dataset.file, article]));
+const main = document.querySelector('main');
+const intro = main.querySelector(':scope > header');
+const routes = main.dataset;
+const canonical = document.querySelector('link[rel="canonical"]');
+const notes = new Map();
+const index = document.querySelector('#notes')?.content || log;
+for (const row of index.querySelectorAll('.listing li')) {
+  const link = row.querySelector('a');
+  notes.set(row.querySelector('.filename').textContent, {
+    url: link.getAttribute('href'), title: link.textContent,
+    date: row.querySelector('time').textContent, size: Number(row.dataset.size)
+  });
+  link.replaceWith(el('span', link.textContent));
+}
 const files = [...notes.keys(), 'portfolio.en'];
-const commands = ['ls', 'cat', 'whoami', 'help', 'clear'];
+const commands = ['ls', 'cat', 'whoami', 'archive', 'share', 'help', 'clear'];
 const recall = [];
 let cursor = 0;
 let draft = '';
@@ -40,9 +52,7 @@ function listing(args) {
         {name:'..', owner:'root', stamp:'Oct 26 23:11', links:3}
       );
     }
-    for (const [name, source] of notes) {
-      files.push({name, date:source.dataset.date, title:source.querySelector('h2').textContent, text:source.textContent});
-    }
+    for (const [name, note] of notes) files.push({name, ...note});
     if (!flags.length) visibleArt = strayFile();
   }
   for (const [name, art] of artpack) {
@@ -79,7 +89,7 @@ function longListing(files, artOnly) {
   const encoder = new TextEncoder();
   let blocks = 0;
   for (const file of files) {
-    const size = file.links ? 4096 : encoder.encode(file.text).length;
+    const size = file.links ? 4096 : file.size ?? encoder.encode(file.text).length;
     blocks += Math.ceil(size / 4096) * 4;
     const user = (file.owner || 'you').padEnd(4);
     const mode = file.links ? 'drwxr-xr-x' : '-rw-r--r--';
@@ -96,43 +106,113 @@ function longListing(files, artOnly) {
   return result;
 }
 
-// Adapt the shared Jekyll portfolio once, then clone it for each whoami.
-const portfolio = document.querySelector('#portfolio').content;
-const bio = portfolio.querySelector('.bio');
-bio.querySelector('nav')?.remove();
-portfolio.querySelector('header').append(...bio.querySelectorAll(':scope > :is(h1, p, a)'));
-const awards = bio.querySelector('#awards');
-if (awards) bio.prepend(awards);
-for (const anchor of portfolio.querySelectorAll('a')) {
-  const address = anchor.getAttribute('href').replace(/^mailto:/, '');
-  anchor.replaceWith(el('span', address, anchor.className));
+// Only published paths and known artwork names can be opened or shared.
+function filePath(file) {
+  if (file === 'portfolio.en') return routes.portfolio;
+  if (file === 'archive') return routes.archive;
+  if (artpack.has(file)) return routes.home + '?art=' + encodeURIComponent(file);
+  return notes.get(file)?.url;
 }
-portfolio.querySelectorAll('[id], [aria-labelledby]').forEach(node => {
-  node.removeAttribute('id');
-  node.removeAttribute('aria-labelledby');
+
+// Only public paths go in the address bar. Scrollback stays in this tab.
+const screens = [];
+let position = 0;
+let pending;
+let currentPath = new URL(canonical.href).pathname;
+history.replaceState({position}, '');
+
+function rememberScreen() {
+  screens[position] = {path: currentPath, title: document.title, intro: !intro.hidden, lines: [...log.children]};
+}
+
+function setPage(path, title) {
+  currentPath = path;
+  document.title = title;
+  canonical.href = new URL(path, canonical.href).href;
+  document.querySelector('meta[property="og:url"]').content = canonical.href;
+}
+
+function navigate(path, title) {
+  if (currentPath === path) return;
+  rememberScreen();
+  position++;
+  screens.length = position;
+  history.pushState({position}, '', path);
+  setPage(path, title);
+}
+
+window.addEventListener('popstate', event => {
+  const next = event.state?.position;
+  const screen = screens[next];
+  if (!screen) return location.reload();
+  pending?.abort();
+  rememberScreen();
+  position = next;
+  intro.hidden = !screen.intro;
+  setPage(screen.path, screen.title);
+  dismissMatches();
+  setInput('');
+  log.replaceChildren(...screen.lines);
 });
 
-function read(file) {
-  if (file === 'portfolio.en') {
-    const article = el('article', null, 'profile');
-    article.append(portfolio.cloneNode(true));
-    return article;
+// Direct links contain the article even without JavaScript. In the shell,
+// links are selectable text and each repeated read gets its own copy.
+const articles = new Map();
+function cacheArticle(path, page) {
+  const article = page.querySelector('#log > section > article');
+  if (!article) throw new Error('Missing document');
+  for (const link of article.querySelectorAll('a[href]')) {
+    const href = link.getAttribute('href').replace(/^mailto:/, '');
+    link.replaceWith(link.closest('.profile') ? href : link.textContent + ' (' + href + ')');
   }
+  articles.set(path, {article, title:page.title});
+}
+
+const initial = log.querySelector('article');
+if (initial) {
+  cacheArticle(currentPath, document);
+  if (notes.has(initial.dataset.file)) postsRead.add(initial.dataset.file);
+}
+
+async function read(file) {
+  const path = filePath(file);
   if (artpack.has(file)) {
     discovered.add(file);
+    navigate(path, artpack.get(file).title + ' · marryjane');
     return graffiti(file);
   }
-  const source = notes.get(file);
-  if (!source) return missing(file, true);
-  postsRead.add(file);
-  const article = source.cloneNode(true);
-  // Repeated reads share the log. Keep heading ids and live links on the blog page only.
-  article.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-  article.querySelectorAll('a[href]').forEach(link => {
-    link.replaceWith(link.textContent + ' (' + link.getAttribute('href') + ')');
-  });
-  article.prepend(el('p', source.dataset.date, 'caption'));
+
+  if (!articles.has(path)) {
+    pending = new AbortController();
+    form.setAttribute('aria-busy', 'true');
+    try {
+      const response = await fetch(path, {signal:pending.signal});
+      if (!response.ok) throw new Error('Unavailable');
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      cacheArticle(path, page);
+    } catch (err) {
+      if (err.name === 'AbortError') return false;
+      return error('Could not load ' + file, new URL(path, location.origin).href);
+    } finally {
+      pending = null;
+      form.removeAttribute('aria-busy');
+    }
+  }
+  const source = articles.get(path);
+  navigate(path, source.title);
+  if (notes.has(file)) postsRead.add(file);
+  const article = source.article.cloneNode(true);
+  for (const node of article.querySelectorAll('[id], [aria-labelledby]')) {
+    node.removeAttribute('id');
+    node.removeAttribute('aria-labelledby');
+  }
   return article;
+}
+
+function share(file) {
+  const path = file ? filePath(file) : currentPath;
+  if (!path) return missing(file, true, 'share');
+  return el('div', new URL(path, location.origin).href, 'share-url');
 }
 
 function error(message, aside) {
@@ -153,16 +233,16 @@ function nearby(a, b) {
 }
 
 let lastMissing;
-function missing(word, file) {
+function missing(word, file, command = 'cat') {
   const lower = word.toLowerCase();
   const names = file ? [...files, ...discovered] : commands;
   const match = names.find(name => name === lower || (file && (name === lower + '.txt' || name === lower + '.md')))
     || names.find(name => nearby(lower, name));
-  const label = file ? 'cat: ' + word + ': No such file or directory' : 'bash: ' + word + ': command not found';
+  const label = file ? command + ': ' + word + ': No such file or directory' : 'bash: ' + word + ': command not found';
   const node = error(label);
   if (match) {
     const suggestion = el('span', 'Did you mean ', 'aside');
-    suggestion.append(el('span', (file ? 'cat ' : '') + match, 'correction'), '?');
+    suggestion.append(el('span', (file ? command + ' ' : '') + match, 'correction'), '?');
     node.append(suggestion);
   } else if (file) {
     if (lastMissing === word) return error(label, interruption('repeat'));
@@ -174,16 +254,20 @@ function missing(word, file) {
 function run(text) {
   const [name, ...args] = text.split(/\s+/);
   if (name === 'll') return el('div', 'this is not ubuntu...');
+  const file = args[0]?.replace(/^\.\//, '');
+  if (name === 'share') return args.length > 1 ? error('usage: share [file]') : share(file);
+  if (name === 'cat' && args.length === 1 && filePath(file)) return read(file);
   const response = specialReply(text, name);
   if (response) return response;
   if (!commands.includes(name)) return missing(name, false);
   if (name === 'ls') return listing(args);
   if (name === 'cat') {
     if (args.length !== 1) return error('usage: cat <filename>');
-    return read(args[0].replace(/^\.\//, ''));
+    return missing(file, true);
   }
   if (args.length) return error('usage: ' + name);
   if (name === 'whoami') return read('portfolio.en');
+  if (name === 'archive') return read('archive');
   if (name === 'help') return document.querySelector('#help').content.cloneNode(true);
 }
 
@@ -236,7 +320,7 @@ function beginCompletion() {
     }
   }
 
-  const file = source.match(/^\s*cat\s+(?:\.\/)?/);
+  const file = source.match(/^\s*(?:cat|share)\s+(?:\.\/)?/);
   const base = file ? file[0] : source.match(/^\s*/)[0];
   const prefix = source.slice(base.length);
   const choices = file ? [...files, ...discovered] : commands;
@@ -283,7 +367,8 @@ function appendOutput(line, output) {
   window.scrollTo(0, Math.min(start, Math.max(scrollY, end - height)));
 }
 
-function execute(raw) {
+async function execute(raw) {
+  if (pending) return;
   const line = raw.trim();
   dismissMatches();
   if (line && recall.at(-1) !== line) recall.push(line);
@@ -292,10 +377,14 @@ function execute(raw) {
   setInput('');
   if (matchMedia('(pointer:coarse)').matches) input.blur();
   if (line === 'clear') {
+    navigate(routes.home, 'marryjane');
+    intro.hidden = false;
     log.replaceChildren();
     window.scrollTo(0, 0);
   } else {
-    appendOutput(line, line ? run(line) : null);
+    const output = line ? await run(line) : null;
+    if (output === false) return;
+    appendOutput(line, output);
   }
   if (!matchMedia('(pointer:coarse)').matches) focusPrompt();
 }
@@ -323,6 +412,7 @@ document.addEventListener('keydown', event => {
     if (!inPrompt) return;
     if (key === 'c' && input.selectionStart === input.selectionEnd && !window.getSelection().toString()) {
       event.preventDefault();
+      pending?.abort();
       dismissMatches();
       appendOutput(input.value + '^C');
       cursor = recall.length;
@@ -372,6 +462,12 @@ document.addEventListener('keydown', event => {
 
 function startTyping() {
   if (!browsing && document.activeElement === document.body) focusPrompt();
+}
+const artwork = new URLSearchParams(location.search).get('art');
+if (currentPath === routes.home && artpack.has(artwork)) {
+  intro.hidden = true;
+  setPage(filePath(artwork), artpack.get(artwork).title + ' · marryjane');
+  execute('cat ' + artwork);
 }
 window.addEventListener('pageshow', startTyping);
 window.addEventListener('focus', startTyping);

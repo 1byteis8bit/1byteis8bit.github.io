@@ -1,0 +1,2 @@
+{%- assign filename = include.post.slug | append: '.md' -%}
+{{- include.post.terminal_file | default: filename -}}
