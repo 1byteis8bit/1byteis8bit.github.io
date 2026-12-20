@@ -1,0 +1,4 @@
+---
+layout: null
+---
+{% capture names %}{% include specialthx.html %}{% endcapture %}{{ names | strip_html | strip }}

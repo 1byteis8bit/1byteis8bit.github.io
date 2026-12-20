@@ -111,7 +111,6 @@ function interruption(kind) {
 function specialReply(text, name) {
   if (name === 'w' || name === 'who') return sessions();
   if (name === 'uptime') return el('p', '02:17:44 up 19 days, 3:06, 18 users');
-  if (name === 'pwd') return el('p', '/home/you');
   if (name === 'date') return el('p', 'Fri Nov 14 02:17:44 UTC 1997');
   const protectedFile = text.match(/\/etc\/(?:passwd|shadow)\b/i);
   if (protectedFile) {
@@ -134,5 +133,4 @@ function specialReply(text, name) {
   if (['sh','bash','zsh','dash','python','python3','perl'].includes(name)) {
     return error(name + ': cannot execute', interruption('connection'));
   }
-  if (name === 'cd' && text !== 'cd') return error('cd: no such directory');
 }

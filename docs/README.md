@@ -4,11 +4,14 @@ The terminal, blog and portfolio share `_layouts/terminal.html` and the assets i
 
 ## Reading and sharing
 
-- Type `ls`, then use Tab and Enter to open a file
+- Type `ls`, then use Tab and Enter to open a directory or file
+- Use `cd blog` and `ls` to browse posts, or read one from home with `cat blog/remote_hdmi.md`
+- Use `pwd` to check your directory and `cd ~` to return home
+- Read the credits with `cat ~/specialthx.txt`
 - Copy the address bar after opening a document, or type `share` to print its URL
 - Use `share remote_hdmi.md` to get a link without opening the file
 - Open the portfolio with `whoami`
-- Use `clear` to return to the tower and `help` for keyboard shortcuts
+- Use `clear` to clear the screen without changing directories and `help` for keyboard shortcuts
 
 The SSH messages and session table are fictional. The browser fetches published HTML only when opening a document. Shared links load the document directly, without anyone else's command history
 
@@ -31,6 +34,7 @@ Jekyll lists it as `signal_notes.md` and publishes it at `/blog/signal_notes/`. 
 - Set `permalink` to override the URL or preserve a previously shared address
 - Set `terminal_file` to override the filename shown by `ls`
 - Edit the HDMI article in `_includes/posts/remote_hdmi.md` and the portfolio in `_includes/portfolio-en.html`
+- Edit `_includes/specialthx.html` to update the credits in the HDMI article, the terminal and the plain text file at `/specialthx.txt`
 
 ## Build
 

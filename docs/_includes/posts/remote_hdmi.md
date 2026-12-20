@@ -504,3 +504,7 @@ Going in, I knew a little electromagnetics and a little of what they teach you i
 Both of them kicked my ass on this one
 
 ![The YouTube channel page as it came through on my end](/assets/remote_hdmi/final_youtube.png){:width="1706" height="970" loading="lazy"}
+
+# SP3CI14L THX
+
+{% include specialthx.html %}

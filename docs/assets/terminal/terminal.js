@@ -19,8 +19,11 @@ for (const row of index.querySelectorAll('.listing li')) {
   });
   link.replaceWith(el('span', link.textContent));
 }
-const files = [...notes.keys(), 'portfolio.en'];
-const commands = ['ls', 'cat', 'whoami', 'share', 'help', 'clear'];
+const commands = ['ls', 'cd', 'pwd', 'cat', 'whoami', 'share', 'help', 'clear'];
+const home = '/home/you';
+const blog = home + '/blog';
+const promptPath = ps1.querySelector('.path');
+let cwd = promptPath.textContent === '~/blog' ? blog : home;
 const recall = [];
 let cursor = 0;
 let draft = '';
@@ -32,50 +35,115 @@ function el(tag, content, style) {
   return node;
 }
 
+function setDirectory(dir) {
+  cwd = dir;
+  promptPath.textContent = dir === blog ? '~/blog' : '~';
+}
+
+// Resolve paths inside the two virtual directories, never against a network URL.
+function resolvePath(path) {
+  const absolute = path.replace(/^~(?=\/|$)/, home);
+  const parts = absolute.startsWith('/') ? [] : cwd.slice(1).split('/');
+  for (const part of absolute.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part && part !== '.') parts.push(part);
+  }
+  return '/' + parts.join('/');
+}
+
+function fileName(path) {
+  const full = resolvePath(path);
+  const split = full.lastIndexOf('/');
+  const dir = full.slice(0, split);
+  const name = full.slice(split + 1);
+  if (path.endsWith('/')) return;
+  if (dir === home && (name === 'specialthx.txt' || name === 'portfolio.en' || artpack.has(name))) return name;
+  // Preserve the original short commands for previously published posts.
+  if (notes.has(name) && (dir === blog || path === name || path === './' + name)) return name;
+}
+
+function pathOptions(prefix, command) {
+  const base = prefix.slice(0, prefix.lastIndexOf('/') + 1);
+  const dir = resolvePath(base);
+  const dirsOnly = command === 'cd';
+  let names = [];
+  if (dir === home) {
+    names.push('blog/');
+    if (!dirsOnly) {
+      names.push('specialthx.txt', 'portfolio.en', ...discovered);
+      if ((!base && prefix) || base === './') names.push(...notes.keys());
+    }
+  } else if (dir === blog) {
+    names = dirsOnly ? ['../'] : [...notes.keys()];
+  }
+  return names.map(name => base + name);
+}
+
+function changeDirectory(path = '~') {
+  const dir = resolvePath(path);
+  if (dir !== home && dir !== blog) {
+    return error('bash: cd: ' + path + (fileName(path) ? ': Not a directory' : ': No such file or directory'));
+  }
+  if (dir === blog) navigate(routes.blog, 'Posts · marryjane');
+  else navigate(routes.home, 'marryjane');
+  setDirectory(dir);
+}
+
 // Keep the last stray artwork visible when the next command asks for more detail.
 let visibleArt;
 
 function listing(args) {
   const flags = args.filter(arg => /^-[al]+$/.test(arg));
   const paths = args.filter(arg => !flags.includes(arg));
-  if (paths.length > 1 || (paths.length && !['.', '*.ans'].includes(paths[0]))) {
-    return error('usage: ls [-al] [.]');
-  }
+  if (paths.length > 1 || paths[0]?.startsWith('-')) return error('usage: ls [-al] [dir]');
   const all = flags.some(flag => flag.includes('a'));
   const long = flags.some(flag => flag.includes('l'));
-  const artOnly = paths[0] === '*.ans';
+  const path = paths[0] || '.';
+  const artOnly = path === '*.ans' || path.endsWith('/*.ans');
+  const single = fileName(path);
+  const dir = single ? (notes.has(single) ? blog : home) : resolvePath(artOnly ? path.slice(0, -5) : path);
+  if ((dir !== home && dir !== blog) || (artOnly && dir !== home)) {
+    return error('ls: cannot access ' + path + ': No such file or directory');
+  }
   const files = [];
   if (!artOnly) {
-    if (all) {
+    if (all && !single) {
       files.push(
-        {name:'.', owner:'you', stamp:'Nov 14 02:17', links:2},
-        {name:'..', owner:'root', stamp:'Oct 26 23:11', links:3}
+        {name:'.', owner:'you', stamp:'Nov 14 02:17', links:dir === home ? 3 : 2},
+        {name:'..', owner:dir === home ? 'root' : 'you', stamp:'Oct 26 23:11', links:3}
       );
     }
-    for (const [name, note] of notes) files.push({name, ...note});
-    if (!flags.length) visibleArt = strayFile();
+    if (dir === home) {
+      files.push({name:'blog', stamp:'Nov 14 02:17', links:2},
+        {name:'specialthx.txt', stamp:'Nov 14 02:17', size:Number(routes.thanksSize)});
+      if (!single && !flags.length) visibleArt = strayFile();
+    } else {
+      for (const [name, note] of notes) files.push({name, ...note});
+    }
   }
   for (const [name, art] of artpack) {
-    if (artOnly || name === visibleArt) {
+    if (dir === home && (artOnly || name === visibleArt || name === single)) {
       discovered.add(name);
       files.push({name, date:art.date, title:art.title, text:art.lines});
     }
   }
-  if (long) return longListing(files, artOnly);
   if (!files.length) return null;
 
-  const result = el('div');
-  if (!artOnly && !notes.size) {
-    for (const file of files) {
+  const entries = single ? files.filter(file => file.name === single) : files;
+  const result = long ? longListing(entries, artOnly || single) : el('div');
+  result.dataset.prefix = dir === cwd ? '' : dir === home ? '../' : 'blog/';
+  if (long) return result;
+  if (!artOnly && dir === home) {
+    for (const file of entries) {
       if (result.childNodes.length) result.append('  ');
-      result.append(el('span', file.name, file.links ? 'directory' : 'filename'));
+      result.append(el('span', file.name === 'blog' ? 'blog/' : file.name, file.links ? 'directory' : 'filename'));
     }
     result.className = 'names';
     return result;
   }
   if (artOnly) result.append(el('p', 'Textmode archive  /  ' + files.length + ' files', 'caption'));
   const list = el('ul', null, 'listing');
-  for (const file of files) {
+  for (const file of entries) {
     const item = el('li');
     item.append(el('time', file.date), el('span', file.name, file.links ? 'directory' : 'filename'), el('span', file.title));
     list.append(item);
@@ -84,7 +152,7 @@ function listing(args) {
   return result;
 }
 
-function longListing(files, artOnly) {
+function longListing(files, omitTotal) {
   const result = el('div', null, 'long-list');
   const encoder = new TextEncoder();
   let blocks = 0;
@@ -102,12 +170,13 @@ function longListing(files, artOnly) {
       el('span', file.name, file.links ? 'directory' : 'filename'));
     result.append(row);
   }
-  if (!artOnly) result.prepend(el('div', 'total ' + blocks));
+  if (!omitTotal) result.prepend(el('div', 'total ' + blocks));
   return result;
 }
 
 // Only published paths and known artwork names can be opened or shared.
 function filePath(file) {
+  if (file === 'specialthx.txt') return routes.thanks;
   if (file === 'portfolio.en') return routes.portfolio;
   if (artpack.has(file)) return routes.home + '?art=' + encodeURIComponent(file);
   return notes.get(file)?.url;
@@ -121,7 +190,7 @@ let currentPath = new URL(canonical.href).pathname;
 history.replaceState({position}, '');
 
 function rememberScreen() {
-  screens[position] = {path: currentPath, title: document.title, intro: !intro.hidden, lines: [...log.children]};
+  screens[position] = {path: currentPath, cwd, title: document.title, intro: !intro.hidden, lines: [...log.children]};
 }
 
 function setPage(path, title) {
@@ -148,19 +217,19 @@ window.addEventListener('popstate', event => {
   rememberScreen();
   position = next;
   intro.hidden = !screen.intro;
+  setDirectory(screen.cwd);
   setPage(screen.path, screen.title);
   dismissMatches();
   setInput('');
   log.replaceChildren(...screen.lines);
 });
 
-// Direct links contain the article even without JavaScript. In the shell,
-// links are selectable text and each repeated read gets its own copy.
+// Keep credit links interactive. Other links remain selectable terminal text.
 const articles = new Map();
 function cacheArticle(path, page) {
   const article = page.querySelector('#log > section > article');
   if (!article) throw new Error('Missing document');
-  for (const link of article.querySelectorAll('a[href]')) {
+  for (const link of article.querySelectorAll('a[href]:not(.credit)')) {
     const href = link.getAttribute('href').replace(/^mailto:/, '');
     link.replaceWith(link.closest('.profile') ? href : link.textContent + ' (' + href + ')');
   }
@@ -209,7 +278,13 @@ async function read(file) {
 }
 
 function share(file) {
-  const path = file ? filePath(file) : currentPath;
+  let path = currentPath;
+  if (file) {
+    const dir = resolvePath(file);
+    if (dir === home) path = routes.home;
+    else if (dir === blog) path = routes.blog;
+    else path = filePath(fileName(file));
+  }
   if (!path) return missing(file, true, 'share');
   return el('div', new URL(path, location.origin).href, 'share-url');
 }
@@ -234,7 +309,7 @@ function nearby(a, b) {
 let lastMissing;
 function missing(word, file, command = 'cat') {
   const lower = word.toLowerCase();
-  const names = file ? [...files, ...discovered] : commands;
+  const names = file ? pathOptions(lower, command) : commands;
   const match = names.find(name => name === lower || (file && (name === lower + '.txt' || name === lower + '.md')))
     || names.find(name => nearby(lower, name));
   const label = file ? command + ': ' + word + ': No such file or directory' : 'bash: ' + word + ': command not found';
@@ -253,18 +328,24 @@ function missing(word, file, command = 'cat') {
 function run(text) {
   const [name, ...args] = text.split(/\s+/);
   if (name === 'll') return el('div', 'this is not ubuntu...');
-  const file = args[0]?.replace(/^\.\//, '');
-  if (name === 'share') return args.length > 1 ? error('usage: share [file]') : share(file);
-  if (name === 'cat' && args.length === 1 && filePath(file)) return read(file);
+  const path = args[0];
+  if (name === 'share') return args.length > 1 ? error('usage: share [file]') : share(path);
+  if (name === 'cat' && args.length === 1) {
+    const file = fileName(path);
+    if (file) return read(file);
+    if ([home, blog].includes(resolvePath(path))) return error('cat: ' + path + ': Is a directory');
+  }
   const response = specialReply(text, name);
   if (response) return response;
   if (!commands.includes(name)) return missing(name, false);
   if (name === 'ls') return listing(args);
+  if (name === 'cd') return args.length > 1 ? error('bash: cd: too many arguments') : changeDirectory(path);
   if (name === 'cat') {
     if (args.length !== 1) return error('usage: cat <filename>');
-    return missing(file, true);
+    return missing(path, true);
   }
   if (args.length) return error('usage: ' + name);
+  if (name === 'pwd') return el('p', cwd);
   if (name === 'whoami') return read('portfolio.en');
   if (name === 'help') return document.querySelector('#help').content.cloneNode(true);
 }
@@ -311,17 +392,17 @@ function dismissMatches() {
 function beginCompletion() {
   const source = input.value;
   if (!source.trim()) {
-    const items = log.lastElementChild?.querySelectorAll('.filename, .correction');
+    const items = log.lastElementChild?.querySelectorAll('.filename, .directory, .correction');
     if (items?.length) {
-      const base = items[0].classList.contains('filename') ? 'cat ' : '';
-      return {source, base, items, index:-1};
+      const choices = [...items].filter(item => !['.', '..'].includes(item.textContent));
+      if (choices.length) return {source, items:choices, index:-1, listing:true};
     }
   }
 
-  const file = source.match(/^\s*(?:cat|share)\s+(?:\.\/)?/);
+  const file = source.match(/^\s*(cat|share|cd|ls)\s+(?:-[al]+\s+)*/);
   const base = file ? file[0] : source.match(/^\s*/)[0];
   const prefix = source.slice(base.length);
-  const choices = file ? [...files, ...discovered] : commands;
+  const choices = file ? pathOptions(prefix, file[1]) : commands;
   const options = choices.filter(word => word.startsWith(prefix));
   if (!options.length) return null;
   for (const word of options) matches.append(el('span', word));
@@ -346,15 +427,22 @@ function complete(reverse) {
   const selected = items[next];
   selected.classList.add('current');
   const word = selected.textContent;
-  setInput(base + word + (word === 'cat' ? ' ' : ''));
+  if (completion.listing) {
+    const prefix = selected.closest('[data-prefix]')?.dataset.prefix || '';
+    if (selected.classList.contains('directory')) setInput('cd ' + prefix + word);
+    else if (selected.classList.contains('filename')) setInput('cat ' + prefix + word);
+    else setInput(word);
+  } else {
+    setInput(base + word + (word === 'cat' ? ' ' : ''));
+  }
   if (!matches.hidden) matches.scrollIntoView({block:'nearest'});
-  if (items.length === 1 && word === 'cat') dismissMatches();
+  if (items.length === 1 && (word === 'cat' || (!completion.listing && word.endsWith('/')))) dismissMatches();
 }
 
-function appendOutput(line, output) {
+function appendOutput(line, output, prompt = ps1.cloneNode(true)) {
   const entry = el('section');
   const echo = el('div', null, 'echo');
-  echo.append(ps1.cloneNode(true), line ? ' ' + line : '');
+  echo.append(prompt, line ? ' ' + line : '');
   entry.append(echo);
   if (output) entry.append(output);
   log.append(entry);
@@ -375,14 +463,15 @@ async function execute(raw) {
   setInput('');
   if (matchMedia('(pointer:coarse)').matches) input.blur();
   if (line === 'clear') {
-    navigate(routes.home, 'marryjane');
+    changeDirectory(cwd);
     intro.hidden = false;
     log.replaceChildren();
     window.scrollTo(0, 0);
   } else {
+    const prompt = ps1.cloneNode(true);
     const output = line ? await run(line) : null;
     if (output === false) return;
-    appendOutput(line, output);
+    appendOutput(line, output, prompt);
   }
   if (!matchMedia('(pointer:coarse)').matches) focusPrompt();
 }
@@ -405,6 +494,7 @@ document.addEventListener('keydown', event => {
   if (event.isComposing || event.keyCode === 229 || event.key === 'Shift') return;
   const key = event.key;
   const inPrompt = event.target === input;
+  if (event.target.closest('a.credit') && (key === 'Enter' || key === 'Tab')) return;
   if (event.ctrlKey || event.metaKey || event.altKey) {
     if (event.altKey || event.metaKey || !event.ctrlKey || event.shiftKey) return;
     if (!inPrompt) return;

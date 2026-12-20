@@ -4,12 +4,15 @@
 {%- else -%}
   {% assign command = page.command %}
 {%- endif -%}
-{% capture prompt %}<span class="ps1"><span class="host">you@marryjane</span>:<span class="path">~</span>$</span>{% endcapture -%}
+{% capture prompt %}<span class="ps1"><span class="host">you@marryjane</span>:<span class="path">~{% if file or command == 'ls' %}/blog{% endif %}</span>$</span>{% endcapture -%}
+{% capture thanks %}{% include specialthx.html %}{% endcapture -%}
 <!doctype html>
 <html lang="{{ site.lang }}">
 {% include head.html %}
 <body>
-<main data-home="{{ '/' | relative_url }}" data-portfolio="{{ '/en.html' | relative_url }}">
+<main data-home="{{ '/' | relative_url }}" data-blog="{{ '/blog/' | relative_url }}"
+      data-portfolio="{{ '/en.html' | relative_url }}" data-thanks="{{ '/specialthx/' | relative_url }}"
+      data-thanks-size="{{ thanks | strip_html | strip | size | plus: 1 }}">
   <header{% if command %} hidden{% endif %}>
     <div class="sky">
       <div class="tower">
@@ -58,18 +61,20 @@
   <div id="matches" role="status" aria-live="polite" hidden></div>
   <noscript>
     <a href="{{ '/' | relative_url }}">Home</a> · <a href="{{ '/blog/' | relative_url }}">Posts</a> ·
-    <a href="{{ '/en.html' | relative_url }}">Portfolio</a>
+    <a href="{{ '/en.html' | relative_url }}">Portfolio</a> · <a href="{{ '/specialthx/' | relative_url }}">specialthx.txt</a>
   </noscript>
 </main>
 <template id="help">
   <dl class="help">
-    <dt>ls</dt><dd>List files</dd>
+    <dt>ls [dir]</dt><dd>List files and directories</dd>
+    <dt>cd [dir]</dt><dd>Enter blog/ or return home with cd ~</dd>
+    <dt>pwd</dt><dd>Print working directory</dd>
     <dt>cat &lt;file&gt;</dt><dd>Read a file</dd>
     <dt>whoami</dt><dd>Show portfolio</dd>
     <dt>share [file]</dt><dd>Print the link to this page or a file</dd>
     <dt>clear</dt><dd>Clear the screen</dd>
   </dl>
-  <p>When ls lists files, press Tab to pick one, then Enter to read it. Shift+Tab goes back. After a typo, Tab accepts a suggested correction.</p>
+  <p>After ls, press Tab to choose a directory or file and Enter to open it. Shift+Tab goes back. After a typo, Tab accepts a suggested correction.</p>
   <p>Tab also completes a partial command or filename. Keep pressing Tab to cycle through matches. Esc cancels completion or releases the prompt for keyboard navigation.</p>
   <p>Use ↑ and ↓ for history, Ctrl+U to erase back to the start of the line and Ctrl+C to cancel. Select text first to copy it.</p>
 </template>
