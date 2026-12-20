@@ -126,6 +126,11 @@ function read(file) {
   if (!source) return missing(file, true);
   postsRead.add(file);
   const article = source.cloneNode(true);
+  // Repeated reads share the log. Keep heading ids and live links on the blog page only.
+  article.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+  article.querySelectorAll('a[href]').forEach(link => {
+    link.replaceWith(link.textContent + ' (' + link.getAttribute('href') + ')');
+  });
   article.prepend(el('p', source.dataset.date, 'caption'));
   return article;
 }
@@ -151,7 +156,7 @@ let lastMissing;
 function missing(word, file) {
   const lower = word.toLowerCase();
   const names = file ? [...files, ...discovered] : commands;
-  const match = names.find(name => name === lower || (file && name === lower + '.txt'))
+  const match = names.find(name => name === lower || (file && (name === lower + '.txt' || name === lower + '.md')))
     || names.find(name => nearby(lower, name));
   const label = file ? 'cat: ' + word + ': No such file or directory' : 'bash: ' + word + ': command not found';
   const node = error(label);

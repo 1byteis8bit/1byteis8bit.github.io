@@ -16,6 +16,7 @@ description: "marryjane's terminal and portfolio in AI, cybersecurity and radio.
   <title>marryjane</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 0h16v16H0z'/%3E%3Cpath fill='red' d='M6 2h4v4H6z'/%3E%3Cpath stroke='white' fill='none' d='M3 15L8 7l5 8M5 12h6'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/terminal/terminal.css">
+  <link rel="stylesheet" href="stylesheets/post.css">
 </head>
 <body>
 <main>
@@ -67,9 +68,10 @@ description: "marryjane's terminal and portfolio in AI, cybersecurity and radio.
 </template>
 <template id="notes">
   {% for post in site.posts %}
-  <article data-file="{{ post.slug | slugify }}.txt" data-date="{{ post.date | date: '%Y-%m-%d' }}">
+  {% assign default_file = post.slug | slugify | append: '.txt' %}
+  <article data-file="{{ post.terminal_file | default: default_file | escape }}" data-date="{{ post.date | date: '%Y-%m-%d' }}">
     <h2>{{ post.title | escape }}</h2>
-    {{ post.content }}
+    <div class="post-body">{{ post.content }}</div>
   </article>
   {% endfor %}
 </template>

@@ -8,6 +8,7 @@ marryjane’s keyboard-driven terminal, portfolio, technical blog, and pixel-art
 - Terminal scripts, styles, and the tower image are in `assets/terminal/`.
 - Edit the English portfolio in `_includes/portfolio-en.html` for both `whoami` and `/en.html`.
 - Add posts to both `/blog/` and the terminal as `_posts/YYYY-MM-DD-title.md` with a `title` in the front matter.
+- Set `terminal_file` in the post's front matter to override the default `.txt` filename. The body of `remote_hdmi.md` lives in `_includes/posts/`.
 - The archive page is `archive/index.html`. Its PNGs live in `assets/pixel-art/`.
 - Run `jekyll serve` from this directory with Jekyll, `jekyll-remote-theme`, and `jekyll-seo-tag` installed.
 
