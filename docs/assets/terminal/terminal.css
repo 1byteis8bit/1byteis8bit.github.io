@@ -144,10 +144,6 @@ input:placeholder-shown, .entry.block input:focus { caret-color:transparent }
 .post-body sub { font-size:.76em; line-height:0 }
 #log .post-body ul { list-style:disc; padding-left:2ch }
 #log figure { margin:2em auto }
-.pixel-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr)); gap:2em; margin:2em 0 }
-#log .pixel-gallery figure { margin:0 }
-.pixel-gallery img { display:block; width:100%; height:9em; object-fit:contain; image-rendering:pixelated }
-.pixel-gallery figcaption { text-align:center }
 #log .graffiti { margin:1.8em 0 .5em }
 .graffiti svg { display:block; width:100%; margin:auto; fill:white; font:13px Plex, monospace }
 .graffiti .blocks { shape-rendering:crispEdges }

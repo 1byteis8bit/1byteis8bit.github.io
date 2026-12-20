@@ -20,7 +20,7 @@ for (const row of index.querySelectorAll('.listing li')) {
   link.replaceWith(el('span', link.textContent));
 }
 const files = [...notes.keys(), 'portfolio.en'];
-const commands = ['ls', 'cat', 'whoami', 'archive', 'share', 'help', 'clear'];
+const commands = ['ls', 'cat', 'whoami', 'share', 'help', 'clear'];
 const recall = [];
 let cursor = 0;
 let draft = '';
@@ -109,7 +109,6 @@ function longListing(files, artOnly) {
 // Only published paths and known artwork names can be opened or shared.
 function filePath(file) {
   if (file === 'portfolio.en') return routes.portfolio;
-  if (file === 'archive') return routes.archive;
   if (artpack.has(file)) return routes.home + '?art=' + encodeURIComponent(file);
   return notes.get(file)?.url;
 }
@@ -267,7 +266,6 @@ function run(text) {
   }
   if (args.length) return error('usage: ' + name);
   if (name === 'whoami') return read('portfolio.en');
-  if (name === 'archive') return read('archive');
   if (name === 'help') return document.querySelector('#help').content.cloneNode(true);
 }
 

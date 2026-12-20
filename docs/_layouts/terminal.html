@@ -9,7 +9,7 @@
 <html lang="{{ site.lang }}">
 {% include head.html %}
 <body>
-<main data-home="{{ '/' | relative_url }}" data-portfolio="{{ '/en.html' | relative_url }}" data-archive="{{ '/archive/' | relative_url }}">
+<main data-home="{{ '/' | relative_url }}" data-portfolio="{{ '/en.html' | relative_url }}">
   <header{% if command %} hidden{% endif %}>
     <div class="sky">
       <div class="tower">
@@ -58,7 +58,7 @@
   <div id="matches" role="status" aria-live="polite" hidden></div>
   <noscript>
     <a href="{{ '/' | relative_url }}">Home</a> · <a href="{{ '/blog/' | relative_url }}">Posts</a> ·
-    <a href="{{ '/en.html' | relative_url }}">Portfolio</a> · <a href="{{ '/archive/' | relative_url }}">Archive</a>
+    <a href="{{ '/en.html' | relative_url }}">Portfolio</a>
   </noscript>
 </main>
 <template id="help">
@@ -66,7 +66,6 @@
     <dt>ls</dt><dd>List files</dd>
     <dt>cat &lt;file&gt;</dt><dd>Read a file</dd>
     <dt>whoami</dt><dd>Show portfolio</dd>
-    <dt>archive</dt><dd>Show pixel art</dd>
     <dt>share [file]</dt><dd>Print the link to this page or a file</dd>
     <dt>clear</dt><dd>Clear the screen</dd>
   </dl>
